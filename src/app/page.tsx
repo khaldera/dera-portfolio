@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   MapPin,
   ArrowRight,
@@ -8,8 +8,20 @@ import {
   ExternalLink,
   ChevronRight,
 } from "lucide-react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  type Variants,
+  type Transition,
+} from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 
-/* ---- Inline brand icon SVGs (lucide-react doesn't include brand icons) ---- */
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+/* ---- Inline brand icon SVGs ---- */
 function IconLinkedin({ size = 17, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -17,7 +29,6 @@ function IconLinkedin({ size = 17, className = "" }: { size?: number; className?
     </svg>
   );
 }
-
 function IconGithub({ size = 17, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -25,7 +36,6 @@ function IconGithub({ size = 17, className = "" }: { size?: number; className?: 
     </svg>
   );
 }
-
 function IconInstagram({ size = 17, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -177,67 +187,53 @@ const ACHIEVEMENTS = [
 ];
 
 const SKILLS = [
-  "Front-End Development",
-  "Next.js",
-  "React",
-  "HTML",
-  "CSS",
-  "JavaScript",
-  "Tailwind CSS",
-  "Java",
-  "Git",
-  "GitHub",
-  "Information Systems",
-  "UI/UX Design",
-  "Figma",
-  "Product Design",
-  "AI",
-  "Teamwork",
-  "Agile",
-  "Cross-functional Collaborations",
-  "Youth Mentoring",
-  "Problem Solving",
-  "Critical Thinking",
-  "Analytical Skills",
-  "Leadership",
-  "Administration",
-  "Event Management",
-  "Public Speaking",
-  "Presentation Skills",
-  "News Anchoring",
-  "Personal Branding",
-  "Economic Analysis",
-  "Civic Education",
+  "Front-End Development", "Next.js", "React", "HTML", "CSS", "JavaScript",
+  "Tailwind CSS", "Java", "Git", "GitHub", "Information Systems", "UI/UX Design",
+  "Figma", "Product Design", "AI", "Teamwork", "Agile",
+  "Cross-functional Collaborations", "Youth Mentoring", "Problem Solving",
+  "Critical Thinking", "Analytical Skills", "Leadership", "Administration",
+  "Event Management", "Public Speaking", "Presentation Skills", "News Anchoring",
+  "Personal Branding", "Economic Analysis", "Civic Education",
 ];
 
 const MARQUEE_ITEMS = [
-  "HTML",
-  "CSS",
-  "JAVASCRIPT",
-  "NEXT.JS",
-  "TAILWIND CSS",
-  "FIGMA",
-  "UI/UX DESIGN",
-  "MENTORING",
-  "PUBLIC SPEAKING",
-  "LEADERSHIP",
-  "SOCIAL IMPACT",
-  "JAVA",
-  "GIT",
-  "HTML",
-  "CSS",
-  "JAVASCRIPT",
-  "NEXT.JS",
-  "TAILWIND CSS",
-  "FIGMA",
-  "UI/UX DESIGN",
-  "MENTORING",
-  "PUBLIC SPEAKING",
-  "LEADERSHIP",
-  "SOCIAL IMPACT",
-  "JAVA",
-  "GIT",
+  "HTML", "CSS", "JAVASCRIPT", "NEXT.JS", "TAILWIND CSS", "FIGMA",
+  "UI/UX DESIGN", "MENTORING", "PUBLIC SPEAKING", "LEADERSHIP", "SOCIAL IMPACT", "JAVA", "GIT",
+  "HTML", "CSS", "JAVASCRIPT", "NEXT.JS", "TAILWIND CSS", "FIGMA",
+  "UI/UX DESIGN", "MENTORING", "PUBLIC SPEAKING", "LEADERSHIP", "SOCIAL IMPACT", "JAVA", "GIT",
 ];
+
+/* ============================================================
+   MOTION VARIANTS
+   ============================================================ */
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_IN: [number, number, number, number] = [0.55, 0, 0.75, 0];
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 32 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: EASE_OUT, delay: i * 0.08 } as Transition,
+  }),
+};
+
+const heroLeft: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const drawerVariants: Variants = {
+  hidden: { x: "100%" },
+  visible: { x: 0, transition: { duration: 0.42, ease: EASE_OUT } as Transition },
+  exit: { x: "100%", transition: { duration: 0.32, ease: EASE_IN } as Transition },
+};
+
+const backdropVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.3 } as Transition },
+  exit: { opacity: 0, transition: { duration: 0.25 } as Transition },
+};
 
 /* ============================================================
    NAVBAR
@@ -252,11 +248,12 @@ function Navbar({ onMenuOpen }: { onMenuOpen: () => void }) {
   }, []);
 
   return (
-    <nav
+    <motion.nav
+      initial={{ y: -72, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.1 }}
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "backdrop-blur-md shadow-sm"
-          : "bg-transparent"
+        scrolled ? "backdrop-blur-md shadow-sm" : "bg-transparent"
       }`}
       style={{
         height: "72px",
@@ -264,31 +261,26 @@ function Navbar({ onMenuOpen }: { onMenuOpen: () => void }) {
       }}
     >
       <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
-        {/* Logo */}
         <a href="#home" className="flex items-center gap-3 group">
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 group-hover:scale-110"
+          <motion.div
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm"
             style={{ background: "#320B35", color: "#F7F5EA" }}
           >
             D
-          </div>
-          <span
-            className="text-xs font-semibold font-jakarta"
-            style={{ letterSpacing: "0.18em", color: "#320B35" }}
-          >
+          </motion.div>
+          <span className="text-xs font-semibold font-jakarta" style={{ letterSpacing: "0.18em", color: "#320B35" }}>
             DERA / PORTFOLIO
           </span>
         </a>
 
-        {/* Menu Button */}
-        <button
+        <motion.button
           onClick={onMenuOpen}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
           className="flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-widest font-jakarta transition-all duration-300"
-          style={{
-            border: "1px solid #320B35",
-            color: "#320B35",
-            background: "transparent",
-          }}
+          style={{ border: "1px solid #320B35", color: "#320B35", background: "transparent" }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background = "#320B35";
             (e.currentTarget as HTMLButtonElement).style.color = "#F7F5EA";
@@ -299,22 +291,18 @@ function Navbar({ onMenuOpen }: { onMenuOpen: () => void }) {
           }}
         >
           MENU <span className="text-base leading-none">+</span>
-        </button>
+        </motion.button>
       </div>
-    </nav>
+    </motion.nav>
   );
 }
 
 /* ============================================================
    DRAWER MENU
    ============================================================ */
-function DrawerMenu({
-  isOpen,
-  onClose,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-}) {
+function DrawerMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const shouldReduceMotion = useReducedMotion();
+
   const handleNavClick = (href: string) => {
     onClose();
     if (href === "#home") {
@@ -327,104 +315,105 @@ function DrawerMenu({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            key="backdrop"
+            variants={shouldReduceMotion ? undefined : backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
+            onClick={onClose}
+          />
 
-      {/* Panel */}
-      <div
-        className="fixed top-0 right-0 z-50 h-screen w-full max-w-sm flex flex-col justify-between p-10 dark-grid"
-        style={{ background: "#320B35" }}
-      >
-        {/* Radial glow — warm almond shimmer */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 50% at 80% 0%, rgba(230,211,179,0.12) 0%, transparent 70%)",
-          }}
-        />
+          <motion.div
+            key="panel"
+            variants={shouldReduceMotion ? undefined : drawerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed top-0 right-0 z-50 h-screen w-full max-w-sm flex flex-col justify-between p-10 dark-grid"
+            style={{ background: "#320B35" }}
+          >
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{ background: "radial-gradient(ellipse 80% 50% at 80% 0%, rgba(230,211,179,0.12) 0%, transparent 70%)" }}
+            />
 
-        {/* Top */}
-        <div className="relative z-10">
-          {/* Close */}
-          <div className="flex justify-end mb-12">
-            <button
-              onClick={onClose}
-              className="flex items-center gap-2 text-sm font-semibold tracking-widest font-jakarta transition-colors"
-              style={{ color: "rgba(247,245,234,0.6)" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#F7F5EA")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(247,245,234,0.6)")}
-            >
-              CLOSE <X size={16} />
-            </button>
-          </div>
-
-          {/* Nav links */}
-          <nav className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.num}
-                onClick={() => handleNavClick(link.href)}
-                className="group flex items-baseline gap-4 py-3 text-left w-full transition-all duration-200"
-                style={{ borderBottom: "1px solid rgba(247,245,234,0.08)" }}
-              >
-                <span
-                  className="text-xs font-jakarta font-medium"
-                  style={{ color: "#E6D3B3" }}
+            <div className="relative z-10">
+              <div className="flex justify-end mb-12">
+                <motion.button
+                  onClick={onClose}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-2 text-sm font-semibold tracking-widest font-jakarta transition-colors"
+                  style={{ color: "rgba(247,245,234,0.6)" }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#F7F5EA")}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(247,245,234,0.6)")}
                 >
-                  {link.num}
-                </span>
-                <span
-                  className="text-2xl font-bold tracking-tight font-jakarta transition-colors"
-                  style={{ color: "rgba(247,245,234,0.75)" }}
-                >
-                  {link.label}
-                </span>
-                <ChevronRight
-                  size={16}
-                  className="ml-auto transition-colors"
-                  style={{ color: "rgba(247,245,234,0.25)" }}
-                />
-              </button>
-            ))}
-          </nav>
-        </div>
+                  CLOSE <X size={16} />
+                </motion.button>
+              </div>
 
-        {/* Bottom */}
-        <div className="relative z-10">
-          <div className="flex gap-4 mb-6">
-            {[
-              { href: "https://www.linkedin.com/in/khalishah-dellanggra", icon: <IconLinkedin size={18} /> },
-              { href: "https://github.com/khaldera", icon: <IconGithub size={18} /> },
-              { href: "https://instagram.com/_dderaa", icon: <IconInstagram size={18} /> },
-            ].map((s) => (
-              <a
-                key={s.href}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "rgba(247,245,234,0.45)" }}
-                className="transition-colors hover:opacity-100"
-                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#F7F5EA")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(247,245,234,0.45)")}
-              >
-                {s.icon}
-              </a>
-            ))}
-          </div>
-          <p className="text-xs font-jakarta" style={{ color: "rgba(247,245,234,0.25)" }}>
-            © 2026 Khalishah Azzahra Dellanggra
-          </p>
-        </div>
-      </div>
-    </>
+              <nav className="flex flex-col gap-1">
+                {NAV_LINKS.map((link, i) => (
+                  <motion.button
+                    key={link.num}
+                    onClick={() => handleNavClick(link.href)}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 + i * 0.06, duration: 0.4, ease: EASE_OUT }}
+                    whileHover={{ x: 6 }}
+                    className="group flex items-baseline gap-4 py-3 text-left w-full transition-all duration-200"
+                    style={{ borderBottom: "1px solid rgba(247,245,234,0.08)" }}
+                  >
+                    <span className="text-xs font-jakarta font-medium" style={{ color: "#E6D3B3" }}>
+                      {link.num}
+                    </span>
+                    <span className="text-2xl font-bold tracking-tight font-jakarta" style={{ color: "rgba(247,245,234,0.75)" }}>
+                      {link.label}
+                    </span>
+                    <ChevronRight size={16} className="ml-auto" style={{ color: "rgba(247,245,234,0.25)" }} />
+                  </motion.button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="relative z-10">
+              <div className="flex gap-4 mb-6">
+                {[
+                  { href: "https://www.linkedin.com/in/khalishah-dellanggra", icon: <IconLinkedin size={18} /> },
+                  { href: "https://github.com/khaldera", icon: <IconGithub size={18} /> },
+                  { href: "https://instagram.com/_dderaa", icon: <IconInstagram size={18} /> },
+                ].map((s, i) => (
+                  <motion.a
+                    key={s.href}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + i * 0.08, duration: 0.4 }}
+                    whileHover={{ scale: 1.2 }}
+                    style={{ color: "rgba(247,245,234,0.45)" }}
+                    onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#F7F5EA")}
+                    onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(247,245,234,0.45)")}
+                  >
+                    {s.icon}
+                  </motion.a>
+                ))}
+              </div>
+              <p className="text-xs font-jakarta" style={{ color: "rgba(247,245,234,0.25)" }}>
+                © 2026 Khalishah Azzahra Dellanggra
+              </p>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -432,63 +421,61 @@ function DrawerMenu({
    HERO SECTION
    ============================================================ */
 function HeroSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="home"
       className="relative min-h-screen flex items-center dot-grid"
       style={{ background: "#F7F5EA" }}
     >
-      {/* Subtle warm radial glow */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 50% 30%, rgba(50,11,53,0.05) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 60% 50% at 50% 30%, rgba(50,11,53,0.05) 0%, transparent 70%)" }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 pt-24 pb-16 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
-          {/* LEFT */}
-          <div className="flex flex-col gap-7">
+          {/* LEFT — stagger children */}
+          <motion.div
+            className="flex flex-col gap-7"
+            variants={shouldReduceMotion ? undefined : heroLeft}
+            initial="hidden"
+            animate="visible"
+          >
             {/* Social icons */}
-            <div className="flex items-center gap-4">
+            <motion.div className="flex items-center gap-4" variants={shouldReduceMotion ? undefined : fadeUp} custom={0}>
               {[
                 { href: "https://www.linkedin.com/in/khalishah-dellanggra", icon: <IconLinkedin size={17} />, label: "LinkedIn" },
                 { href: "https://github.com/khaldera", icon: <IconGithub size={17} />, label: "GitHub" },
                 { href: "https://instagram.com/_dderaa", icon: <IconInstagram size={17} />, label: "Instagram" },
               ].map((s) => (
-                <a
+                <motion.a
                   key={s.label}
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="transition-colors"
+                  whileHover={{ scale: 1.2, color: "#320B35" }}
                   style={{ color: "#664D68" }}
-                  onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#320B35")}
-                  onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#664D68")}
                 >
                   {s.icon}
-                </a>
+                </motion.a>
               ))}
               <div className="h-px flex-1 max-w-16" style={{ background: "#E5DFD0" }} />
-            </div>
+            </motion.div>
 
             {/* Location */}
-            <div className="flex items-center gap-2">
+            <motion.div className="flex items-center gap-2" variants={shouldReduceMotion ? undefined : fadeUp} custom={1}>
               <MapPin size={12} style={{ color: "#320B35" }} />
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>
                 MALANG, INDONESIA
               </span>
-            </div>
+            </motion.div>
 
             {/* Headline */}
-            <div>
+            <motion.div variants={shouldReduceMotion ? undefined : fadeUp} custom={2}>
               <h1
                 className="font-jakarta font-bold leading-tight"
                 style={{ fontSize: "clamp(2.8rem, 6vw, 4.5rem)", lineHeight: 1.1, color: "#320B35" }}
@@ -498,81 +485,78 @@ function HeroSection() {
                   Dera.
                 </span>
               </h1>
-            </div>
+            </motion.div>
 
             {/* Subheadline */}
-            <p className="font-jakarta font-semibold text-lg" style={{ color: "#320B35" }}>
+            <motion.p
+              className="font-jakarta font-semibold text-lg"
+              style={{ color: "#320B35" }}
+              variants={shouldReduceMotion ? undefined : fadeUp}
+              custom={3}
+            >
               Design, Tech &amp; Social Impact Enthusiast
-            </p>
+            </motion.p>
 
             {/* Description */}
-            <p
+            <motion.p
               className="font-jakarta text-base leading-relaxed max-w-md"
               style={{ color: "#664D68" }}
+              variants={shouldReduceMotion ? undefined : fadeUp}
+              custom={4}
             >
               Mahasiswa D4 Sistem Informasi Bisnis Polinema &amp;
               Grantee Paragon Scholarship 2026. Berfokus pada pengembangan antarmuka web, mentoring, dan inisiatif yang berdampak bagi sekitar.
-            </p>
+            </motion.p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-wrap gap-3">
-              <a
+            <motion.div className="flex flex-wrap gap-3" variants={shouldReduceMotion ? undefined : fadeUp} custom={5}>
+              <motion.a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide font-jakarta transition-all duration-300"
+                whileHover={{ scale: 1.03, opacity: 0.9 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide font-jakarta"
                 style={{ background: "#320B35", color: "#F7F5EA" }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "0.88")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.opacity = "1")}
               >
                 LIHAT PROYEK
                 <ArrowRight size={15} />
-              </a>
-              <a
+              </motion.a>
+              <motion.a
                 href="https://www.linkedin.com/in/khalishah-dellanggra"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide font-jakarta transition-all duration-300"
+                whileHover={{ scale: 1.03, background: "#320B35", color: "#F7F5EA" }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold tracking-wide font-jakarta"
                 style={{ border: "1px solid #320B35", color: "#320B35", background: "transparent" }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = "#320B35";
-                  (e.currentTarget as HTMLAnchorElement).style.color = "#F7F5EA";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
-                  (e.currentTarget as HTMLAnchorElement).style.color = "#320B35";
-                }}
               >
                 <IconLinkedin size={15} />
                 LINKEDIN
-              </a>
-            </div>
-          </div>
+              </motion.a>
+            </motion.div>
+          </motion.div>
 
-          {/* RIGHT — Profile Card */}
-          <div className="flex justify-center lg:justify-end">
+          {/* RIGHT — Hero Card */}
+          <motion.div
+            className="flex justify-center lg:justify-end"
+            initial={shouldReduceMotion ? false : { opacity: 0, x: 48 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }}
+          >
             <div
               className="relative rounded-3xl p-8 flex flex-col items-center gap-5 w-full max-w-sm"
               style={{ background: "#320B35" }}
             >
-              {/* Badge top right */}
               <div
                 className="absolute top-5 right-5 px-3 py-1.5 rounded-full text-xs font-semibold tracking-widest font-jakarta flex items-center gap-1.5"
-                style={{
-                  background: "rgba(230,211,179,0.15)",
-                  color: "#E6D3B3",
-                  border: "1px solid rgba(230,211,179,0.3)",
-                }}
+                style={{ background: "rgba(230,211,179,0.15)", color: "#E6D3B3", border: "1px solid rgba(230,211,179,0.3)" }}
               >
                 <MapPin size={10} />
                 MALANG, ID
               </div>
 
-              {/* Dashed circle frame — almond/cream border */}
               <div
                 className="relative w-40 h-40 rounded-full flex items-center justify-center"
-                style={{
-                  border: "2px dashed rgba(247,245,234,0.30)",
-                  padding: "6px",
-                }}
+                style={{ border: "2px dashed rgba(247,245,234,0.30)", padding: "6px" }}
               >
                 <div className="w-full h-full rounded-full overflow-hidden">
                   <img
@@ -593,7 +577,6 @@ function HeroSection() {
                 </div>
               </div>
 
-              {/* Name */}
               <div className="text-center">
                 <p className="font-jakarta font-bold text-xl leading-tight" style={{ color: "#F7F5EA" }}>
                   Khalishah
@@ -603,71 +586,42 @@ function HeroSection() {
                 </p>
               </div>
 
-              {/* Sub text */}
-              <p
-                className="font-jakarta text-xs text-center leading-relaxed"
-                style={{ color: "rgba(247,245,234,0.5)" }}
-              >
+              <p className="font-jakarta text-xs text-center leading-relaxed" style={{ color: "rgba(247,245,234,0.5)" }}>
                 Design, Tech &amp; Social Impact Enthusiast
                 <br />
                 D4 Business Information Systems Polinema
               </p>
 
-              {/* Available pill */}
               <div
                 className="px-4 py-2 rounded-full text-xs font-semibold font-jakarta flex items-center gap-2"
-                style={{
-                  background: "rgba(230,211,179,0.15)",
-                  color: "#E6D3B3",
-                  border: "1px solid rgba(230,211,179,0.25)",
-                }}
+                style={{ background: "rgba(230,211,179,0.15)", color: "#E6D3B3", border: "1px solid rgba(230,211,179,0.25)" }}
               >
-                <span
-                  className="w-2 h-2 rounded-full inline-block"
-                  style={{ background: "#E6D3B3" }}
-                />
+                <span className="w-2 h-2 rounded-full inline-block" style={{ background: "#E6D3B3" }} />
                 Available for internship
               </div>
 
-              {/* Bottom chips */}
               <div
                 className="w-full pt-4 flex flex-wrap justify-center gap-2"
                 style={{ borderTop: "1px solid rgba(247,245,234,0.08)" }}
               >
-                {[
-                  "Paragon Scholarship Grantee 2026",
-                  "UI/UX • Frontend • Mentoring",
-                ].map((chip) => (
+                {["Paragon Scholarship Grantee 2026", "UI/UX • Frontend • Mentoring"].map((chip) => (
                   <span
                     key={chip}
                     className="px-2.5 py-1 rounded-full text-xs font-jakarta font-medium"
-                    style={{
-                      background: "rgba(247,245,234,0.07)",
-                      color: "rgba(247,245,234,0.55)",
-                    }}
+                    style={{ background: "rgba(247,245,234,0.07)", color: "rgba(247,245,234,0.55)" }}
                   >
                     {chip}
                   </span>
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* SVG Wave transition to dark section */}
       <div className="absolute bottom-0 left-0 right-0">
-        <svg
-          viewBox="0 0 1440 80"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          className="w-full h-16 md:h-20"
-          style={{ display: "block" }}
-        >
-          <path
-            d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"
-            fill="#320B35"
-          />
+        <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" className="w-full h-16 md:h-20" style={{ display: "block" }}>
+          <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill="#320B35" />
         </svg>
       </div>
     </section>
@@ -675,41 +629,78 @@ function HeroSection() {
 }
 
 /* ============================================================
-   ABOUT SECTION
+   ABOUT SECTION — GSAP SplitText word reveal
    ============================================================ */
 function AboutSection() {
+  const statementRef = useRef<HTMLParagraphElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      // Label fade-in
+      gsap.fromTo(
+        labelRef.current,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1, y: 0, duration: 0.6,
+          scrollTrigger: { trigger: labelRef.current, start: "top 88%", toggleActions: "play none none none" },
+        }
+      );
+
+      // SplitText word-by-word reveal on the statement
+      if (statementRef.current) {
+        const split = new SplitText(statementRef.current, { type: "words" });
+        gsap.fromTo(
+          split.words,
+          { opacity: 0, y: 20, filter: "blur(4px)" },
+          {
+            opacity: 1, y: 0, filter: "blur(0px)",
+            duration: 0.55,
+            ease: "power3.out",
+            stagger: 0.04,
+            scrollTrigger: {
+              trigger: statementRef.current,
+              start: "top 82%",
+              toggleActions: "play none none none",
+            },
+            onComplete: () => split.revert(),
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="about"
+      ref={sectionRef}
       className="relative py-28 dark-grid overflow-hidden"
       style={{ background: "#320B35" }}
     >
-      {/* Warm radial glow from top */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(230,211,179,0.08) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(230,211,179,0.08) 0%, transparent 70%)" }}
       />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-        {/* Label */}
         <span
+          ref={labelRef}
           className="inline-block text-xs font-semibold tracking-[0.3em] mb-8 font-jakarta"
-          style={{ color: "#E6D3B3" }}
+          style={{ color: "#E6D3B3", opacity: 0 }}
         >
           ABOUT
         </span>
 
-        {/* Statement */}
         <p
+          ref={statementRef}
           className="font-jakarta leading-relaxed mx-auto"
-          style={{
-            fontSize: "clamp(1.3rem, 3vw, 2rem)",
-            color: "rgba(247,245,234,0.60)",
-            maxWidth: "780px",
-          }}
+          style={{ fontSize: "clamp(1.3rem, 3vw, 2rem)", color: "rgba(247,245,234,0.60)", maxWidth: "780px" }}
         >
           A curious mind at the intersection of{" "}
           <span className="font-semibold" style={{ color: "#F7F5EA" }}>
@@ -722,30 +713,19 @@ function AboutSection() {
         </p>
       </div>
 
-      {/* Marquee */}
       <div
         className="relative z-10 mt-16 overflow-hidden"
-        style={{
-          borderTop: "1px solid rgba(247,245,234,0.07)",
-          borderBottom: "1px solid rgba(247,245,234,0.07)",
-        }}
+        style={{ borderTop: "1px solid rgba(247,245,234,0.07)", borderBottom: "1px solid rgba(247,245,234,0.07)" }}
       >
         <div className="marquee-track py-4">
           {MARQUEE_ITEMS.map((item, i) => (
             <span
               key={i}
               className="font-jakarta font-semibold text-sm tracking-[0.25em] mx-6 whitespace-nowrap"
-              style={{
-                color: i % 3 === 0 ? "#E6D3B3" : "rgba(247,245,234,0.28)",
-              }}
+              style={{ color: i % 3 === 0 ? "#E6D3B3" : "rgba(247,245,234,0.28)" }}
             >
               {item}
-              <span
-                className="mx-6 inline-block"
-                style={{ color: "rgba(230,211,179,0.35)" }}
-              >
-                •
-              </span>
+              <span className="mx-6 inline-block" style={{ color: "rgba(230,211,179,0.35)" }}>•</span>
             </span>
           ))}
         </div>
@@ -758,116 +738,96 @@ function AboutSection() {
    EXPERIENCES SECTION
    ============================================================ */
 function ExperiencesSection() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        [labelRef.current, headingRef.current],
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1, y: 0, duration: 0.65, ease: "power3.out", stagger: 0.1,
+          scrollTrigger: { trigger: headingRef.current, start: "top 85%", toggleActions: "play none none none" },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="experiences"
+      ref={sectionRef}
       className="relative py-28 dark-grid overflow-hidden"
       style={{ background: "#320B35" }}
     >
-      {/* Watermark */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
         <span
           className="font-jakarta font-black whitespace-nowrap"
-          style={{
-            fontSize: "clamp(6rem, 15vw, 14rem)",
-            color: "rgba(247,245,234,0.03)",
-            letterSpacing: "-0.02em",
-          }}
+          style={{ fontSize: "clamp(6rem, 15vw, 14rem)", color: "rgba(247,245,234,0.03)", letterSpacing: "-0.02em" }}
         >
           EXPERIENCES
         </span>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
-        {/* Header */}
         <div className="mb-14">
           <span
+            ref={labelRef}
             className="inline-block text-xs font-semibold tracking-[0.3em] mb-4 font-jakarta"
-            style={{ color: "#E6D3B3" }}
+            style={{ color: "#E6D3B3", opacity: 0 }}
           >
             CAREER RECORD
           </span>
           <h2
+            ref={headingRef}
             className="font-jakarta font-black"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#F7F5EA" }}
+            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#F7F5EA", opacity: 0 }}
           >
             EXPERIENCES
           </h2>
         </div>
 
-        {/* Cards — light surface on dark background */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {EXPERIENCES.map((exp) => (
-            <div
+          {EXPERIENCES.map((exp, i) => (
+            <motion.div
               key={exp.num}
-              className="card-hover group relative rounded-2xl p-7 overflow-hidden"
+              initial={{ opacity: 0, y: 36 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.55, ease: EASE_OUT, delay: i * 0.08 }}
+              whileHover={{ y: -4, boxShadow: "0 20px 60px rgba(50,11,53,0.18)" }}
+              className="group relative rounded-2xl p-7 overflow-hidden"
               style={{ background: "#F7F5EA" }}
             >
-              {/* Corner accent */}
               <div
                 className="absolute top-0 right-0 w-24 h-24 rounded-bl-full opacity-5 group-hover:opacity-10 transition-opacity"
                 style={{ background: "#320B35" }}
               />
-
-              {/* Number */}
-              <span
-                className="font-playfair italic font-bold text-5xl mb-4 block"
-                style={{ color: "#320B35", opacity: 0.2, lineHeight: 1 }}
-              >
+              <span className="font-playfair italic font-bold text-5xl mb-4 block" style={{ color: "#320B35", opacity: 0.2, lineHeight: 1 }}>
                 {exp.num}
               </span>
-
-              {/* Badge */}
-              <span
-                className="inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-4 font-jakarta"
-                style={{ background: "#EBE4D4", color: "#320B35" }}
-              >
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-4 font-jakarta" style={{ background: "#EBE4D4", color: "#320B35" }}>
                 {exp.badge}
               </span>
-
-              {/* Role */}
-              <h3
-                className="font-jakarta font-bold text-lg mb-2 leading-snug"
-                style={{ color: "#320B35" }}
-              >
-                {exp.role}
-              </h3>
-
-              {/* Company */}
-              <p
-                className="font-jakarta font-semibold text-sm mb-2"
-                style={{ color: "#664D68" }}
-              >
-                {exp.company}
-              </p>
-
-              {/* Period */}
-              <p className="font-jakarta text-xs mb-3" style={{ color: "#664D68" }}>
-                {exp.period}
-              </p>
-
-              {/* Highlight */}
-              <p className="font-jakarta text-xs italic" style={{ color: "#320B35" }}>
-                ✦ {exp.highlight}
-              </p>
-
-              {/* Tags */}
+              <h3 className="font-jakarta font-bold text-lg mb-2 leading-snug" style={{ color: "#320B35" }}>{exp.role}</h3>
+              <p className="font-jakarta font-semibold text-sm mb-2" style={{ color: "#664D68" }}>{exp.company}</p>
+              <p className="font-jakarta text-xs mb-3" style={{ color: "#664D68" }}>{exp.period}</p>
+              <p className="font-jakarta text-xs italic" style={{ color: "#320B35" }}>✦ {exp.highlight}</p>
               <div className="flex flex-wrap gap-2 mt-4">
                 {exp.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-full text-xs font-jakarta"
-                    style={{
-                      background: "#EBE4D4",
-                      color: "#320B35",
-                      border: "1px solid rgba(50,11,53,0.12)",
-                    }}
-                  >
+                  <span key={tag} className="px-2.5 py-1 rounded-full text-xs font-jakarta" style={{ background: "#EBE4D4", color: "#320B35", border: "1px solid rgba(50,11,53,0.12)" }}>
                     {tag}
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -879,53 +839,77 @@ function ExperiencesSection() {
    PROJECTS SECTION
    ============================================================ */
 function ProjectsSection() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        [labelRef.current, headingRef.current],
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1, y: 0, duration: 0.65, ease: "power3.out", stagger: 0.1,
+          scrollTrigger: { trigger: headingRef.current, start: "top 85%", toggleActions: "play none none none" },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="projects"
+      ref={sectionRef}
       className="relative py-28 dot-grid"
       style={{ background: "#F7F5EA" }}
     >
-      {/* Subtle warm glow */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 50% 40% at 50% 50%, rgba(50,11,53,0.04) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 50% 40% at 50% 50%, rgba(50,11,53,0.04) 0%, transparent 70%)" }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
-        {/* Header */}
         <div className="mb-16">
           <span
+            ref={labelRef}
             className="inline-block text-xs font-semibold tracking-[0.3em] mb-4 font-jakarta"
-            style={{ color: "#664D68" }}
+            style={{ color: "#664D68", opacity: 0 }}
           >
             PORTFOLIO SHOWCASE
           </span>
           <h2
+            ref={headingRef}
             className="font-jakarta font-black"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#320B35" }}
+            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#320B35", opacity: 0 }}
           >
             SELECTED PROJECTS
           </h2>
         </div>
 
-        {/* Project list */}
         <div className="flex flex-col gap-10">
           {PROJECTS.map((proj, idx) => (
-            <div
+            <motion.div
               key={proj.num}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.65, ease: EASE_OUT }}
               className={`group grid grid-cols-1 lg:grid-cols-2 gap-8 items-center ${
                 idx % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""
               }`}
             >
-              {/* Visual Preview */}
-              <div
-                className="card-hover relative rounded-2xl overflow-hidden aspect-video"
+              {/* Visual Preview — parallax fade */}
+              <motion.div
+                className="relative rounded-2xl overflow-hidden aspect-video"
                 style={{ border: "1px solid #E5DFD0" }}
+                whileHover={{ scale: 1.01 }}
+                transition={{ duration: 0.4, ease: EASE_OUT }}
               >
-                {/* Browser chrome bar */}
                 <div
                   className="absolute top-0 left-0 right-0 z-10 h-9 flex items-center px-3 gap-2 shrink-0"
                   style={{ background: "rgba(255,255,255,0.92)", borderBottom: "1px solid #E5DFD0" }}
@@ -935,15 +919,10 @@ function ProjectsSection() {
                     <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                     <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                   </div>
-                  <div
-                    className="flex-1 h-4 rounded-md flex items-center px-2 font-jakarta"
-                    style={{ background: "#F0EDE4", color: "#A89CAE", fontSize: "10px" }}
-                  >
+                  <div className="flex-1 h-4 rounded-md flex items-center px-2 font-jakarta" style={{ background: "#F0EDE4", color: "#A89CAE", fontSize: "10px" }}>
                     {proj.title.toLowerCase()}.app
                   </div>
                 </div>
-
-                {/* Screenshot */}
                 <div className="absolute inset-0 top-9 overflow-hidden">
                   <img
                     src={proj.image}
@@ -951,89 +930,63 @@ function ProjectsSection() {
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-              </div>
+              </motion.div>
 
               {/* Info */}
               <div className="flex flex-col gap-5">
                 <div className="flex items-start gap-4">
-                  <span
-                    className="font-playfair italic font-bold text-5xl leading-none"
-                    style={{ color: `${proj.color}25` }}
-                  >
+                  <span className="font-playfair italic font-bold text-5xl leading-none" style={{ color: `${proj.color}25` }}>
                     {proj.num}
                   </span>
                   <div>
-                    <h3
-                      className="font-jakarta font-black text-2xl leading-tight"
-                      style={{ color: "#320B35" }}
-                    >
-                      {proj.title}
-                    </h3>
-                    <p className="font-jakarta text-sm mt-1" style={{ color: "#664D68" }}>
-                      {proj.subtitle}
-                    </p>
+                    <h3 className="font-jakarta font-black text-2xl leading-tight" style={{ color: "#320B35" }}>{proj.title}</h3>
+                    <p className="font-jakarta text-sm mt-1" style={{ color: "#664D68" }}>{proj.subtitle}</p>
                   </div>
                 </div>
 
-                <p className="font-jakarta text-sm leading-relaxed" style={{ color: "#664D68" }}>
-                  {proj.description}
-                </p>
+                <p className="font-jakarta text-sm leading-relaxed" style={{ color: "#664D68" }}>{proj.description}</p>
 
-                {/* Highlights */}
                 <ul className="flex flex-col gap-2">
                   {proj.highlights.map((h) => (
-                    <li
-                      key={h}
-                      className="font-jakarta text-xs flex items-start gap-2"
-                      style={{ color: "#320B35" }}
-                    >
-                      <span style={{ color: "#664D68" }} className="mt-0.5 shrink-0">
-                        ✦
-                      </span>
+                    <li key={h} className="font-jakarta text-xs flex items-start gap-2" style={{ color: "#320B35" }}>
+                      <span style={{ color: "#664D68" }} className="mt-0.5 shrink-0">✦</span>
                       {h}
                     </li>
                   ))}
                 </ul>
 
-                {/* Tech badges */}
                 <div className="flex flex-wrap gap-2">
                   {proj.tags.map((tag) => (
-                    <span
+                    <motion.span
                       key={tag}
-                      className="px-3 py-1.5 rounded-full text-xs font-semibold font-jakarta"
+                      whileHover={{ scale: 1.06 }}
+                      className="px-3 py-1.5 rounded-full text-xs font-semibold font-jakarta cursor-default"
                       style={{ background: "#EBE4D4", color: "#320B35" }}
                     >
                       {tag}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
 
-                {/* Links */}
                 <div className="flex flex-wrap gap-3">
                   {proj.links.map((link) => (
-                    <a
+                    <motion.a
                       key={link.label}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold font-jakarta transition-all duration-300"
+                      whileHover={{ scale: 1.04, background: "#320B35", color: "#F7F5EA" }}
+                      whileTap={{ scale: 0.97 }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold font-jakarta"
                       style={{ border: "1px solid #320B35", color: "#320B35" }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLAnchorElement).style.background = "#320B35";
-                        (e.currentTarget as HTMLAnchorElement).style.color = "#F7F5EA";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
-                        (e.currentTarget as HTMLAnchorElement).style.color = "#320B35";
-                      }}
                     >
                       {link.label}
                       <ExternalLink size={12} />
-                    </a>
+                    </motion.a>
                   ))}
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -1045,32 +998,53 @@ function ProjectsSection() {
    ACHIEVEMENTS SECTION
    ============================================================ */
 function AchievementsSection() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        [labelRef.current, headingRef.current],
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1, y: 0, duration: 0.65, ease: "power3.out", stagger: 0.1,
+          scrollTrigger: { trigger: headingRef.current, start: "top 85%", toggleActions: "play none none none" },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="achievements"
+      ref={sectionRef}
       className="relative py-28 dot-grid"
       style={{ background: "#F7F5EA" }}
     >
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 40% at 30% 50%, rgba(50,11,53,0.03) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 60% 40% at 30% 50%, rgba(50,11,53,0.03) 0%, transparent 70%)" }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
-        {/* Header */}
         <div className="mb-16">
           <span
+            ref={labelRef}
             className="inline-block text-xs font-semibold tracking-[0.3em] mb-4 font-jakarta"
-            style={{ color: "#664D68" }}
+            style={{ color: "#664D68", opacity: 0 }}
           >
             BACKGROUND & CREDENTIALS
           </span>
           <h2
+            ref={headingRef}
             className="font-jakarta font-black"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#320B35" }}
+            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.1, color: "#320B35", opacity: 0 }}
           >
             EDUCATION, ACHIEVEMENTS
             <br />
@@ -1078,123 +1052,93 @@ function AchievementsSection() {
           </h2>
         </div>
 
-        {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-          {/* Education Card */}
-          <div
-            className="card-hover rounded-2xl p-7 col-span-1 md:col-span-2 lg:col-span-1"
+          {/* Education */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+            whileHover={{ y: -4, boxShadow: "0 20px 60px rgba(50,11,53,0.08)" }}
+            className="rounded-2xl p-7 col-span-1 md:col-span-2 lg:col-span-1"
             style={{ background: "#FFFFFF", border: "1px solid #E5DFD0" }}
           >
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">🎓</span>
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
-                EDUCATION
-              </span>
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>EDUCATION</span>
             </div>
             <div className="flex flex-col gap-6">
               <div>
-                <h3 className="font-jakarta font-bold text-base mb-1" style={{ color: "#320B35" }}>
-                  Politeknik Negeri Malang
-                </h3>
-                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>
-                  D4 Business Information Systems
-                </p>
-                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>
-                  Jun 2026 – 2030
-                </p>
-                <span
-                  className="inline-block px-3 py-1 rounded-full text-xs font-jakarta font-semibold"
-                  style={{ background: "#EBE4D4", color: "#320B35" }}
-                >
-                  PSP Grantee 2026
-                </span>
+                <h3 className="font-jakarta font-bold text-base mb-1" style={{ color: "#320B35" }}>Politeknik Negeri Malang</h3>
+                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>D4 Business Information Systems</p>
+                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>Jun 2026 – 2030</p>
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-jakarta font-semibold" style={{ background: "#EBE4D4", color: "#320B35" }}>PSP Grantee 2026</span>
               </div>
               <div className="pt-5 border-t" style={{ borderColor: "#E5DFD0" }}>
-                <h3 className="font-jakarta font-bold text-base mb-1" style={{ color: "#320B35" }}>
-                  SMA Negeri 1 Purwosari
-                </h3>
-                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>
-                  IPS · Jul 2023 – Mei 2026
-                </p>
-                <p className="font-jakarta text-xs font-semibold" style={{ color: "#320B35" }}>
-                  IPK 88.66
-                </p>
+                <h3 className="font-jakarta font-bold text-base mb-1" style={{ color: "#320B35" }}>SMA Negeri 1 Purwosari</h3>
+                <p className="font-jakarta text-xs mb-2" style={{ color: "#664D68" }}>IPS · Jul 2023 – Mei 2026</p>
+                <p className="font-jakarta text-xs font-semibold" style={{ color: "#320B35" }}>IPK 88.66</p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Achievements Card */}
-          <div
-            className="card-hover rounded-2xl p-7 md:col-span-2"
+          {/* Achievements */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.08 }}
+            whileHover={{ y: -4, boxShadow: "0 20px 60px rgba(50,11,53,0.08)" }}
+            className="rounded-2xl p-7 md:col-span-2"
             style={{ background: "#FFFFFF", border: "1px solid #E5DFD0" }}
           >
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">🏆</span>
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
-                HONORS & ACHIEVEMENTS
-              </span>
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>HONORS & ACHIEVEMENTS</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {ACHIEVEMENTS.map((item, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2 font-jakarta text-xs leading-relaxed"
-                  style={{ color: "#320B35" }}
-                >
-                  <span className="shrink-0 mt-0.5 font-bold" style={{ color: "#664D68" }}>
-                    ✦
-                  </span>
+                <div key={i} className="flex items-start gap-2 font-jakarta text-xs leading-relaxed" style={{ color: "#320B35" }}>
+                  <span className="shrink-0 mt-0.5 font-bold" style={{ color: "#664D68" }}>✦</span>
                   {item}
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Certification Card */}
-          <div
-            className="card-hover rounded-2xl p-7"
+          {/* Certification */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.12 }}
+            whileHover={{ y: -4, boxShadow: "0 20px 60px rgba(50,11,53,0.08)" }}
+            className="rounded-2xl p-7"
             style={{ background: "#FFFFFF", border: "1px solid #E5DFD0" }}
           >
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">📜</span>
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
-                CERTIFICATION
-              </span>
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>CERTIFICATION</span>
             </div>
-            <h3 className="font-jakarta font-bold text-sm mb-2" style={{ color: "#320B35" }}>
-              Seminar Pengembangan Kompetensi Mahasiswa di Era Digital
-            </h3>
-            <p className="font-jakarta text-xs mb-1" style={{ color: "#664D68" }}>
-              Ceritra Academy · Okt 2026
-            </p>
-            <p className="font-jakarta text-xs font-mono" style={{ color: "#320B35" }}>
-              ID: 009/COP/CEKI/X/2026
-            </p>
-          </div>
+            <h3 className="font-jakarta font-bold text-sm mb-2" style={{ color: "#320B35" }}>Seminar Pengembangan Kompetensi Mahasiswa di Era Digital</h3>
+            <p className="font-jakarta text-xs mb-1" style={{ color: "#664D68" }}>Ceritra Academy · Okt 2026</p>
+            <p className="font-jakarta text-xs font-mono" style={{ color: "#320B35" }}>ID: 009/COP/CEKI/X/2026</p>
+          </motion.div>
 
-          {/* Organizations Card */}
-          <div
-            className="card-hover rounded-2xl p-7"
+          {/* Organizations */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.16 }}
+            whileHover={{ y: -4, boxShadow: "0 20px 60px rgba(50,11,53,0.08)" }}
+            className="rounded-2xl p-7"
             style={{ background: "#FFFFFF", border: "1px solid #E5DFD0" }}
           >
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">🌿</span>
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
-                ORGANIZATIONS
-              </span>
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>ORGANIZATIONS</span>
             </div>
             <div className="flex flex-col gap-4">
               {[
@@ -1203,51 +1147,43 @@ function AchievementsSection() {
                 { name: "DKG MTsN 3 Malang / Pratama Putri", period: "2021 – 2022" },
               ].map((org) => (
                 <div key={org.name}>
-                  <p className="font-jakarta font-semibold text-xs mb-0.5" style={{ color: "#320B35" }}>
-                    {org.name}
-                  </p>
-                  <p className="font-jakarta text-xs" style={{ color: "#664D68" }}>
-                    {org.period}
-                  </p>
+                  <p className="font-jakarta font-semibold text-xs mb-0.5" style={{ color: "#320B35" }}>{org.name}</p>
+                  <p className="font-jakarta text-xs" style={{ color: "#664D68" }}>{org.period}</p>
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Skills Card */}
-          <div
-            className="card-hover rounded-2xl p-7 md:col-span-2 lg:col-span-3"
+          {/* Skills */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.2 }}
+            className="rounded-2xl p-7 md:col-span-2 lg:col-span-3"
             style={{ background: "#FFFFFF", border: "1px solid #E5DFD0" }}
           >
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">⚡</span>
-              <span
-                className="text-xs font-semibold tracking-[0.2em] font-jakarta"
-                style={{ color: "#664D68" }}
-              >
-                SKILLS & COMPETENCIES
-              </span>
+              <span className="text-xs font-semibold tracking-[0.2em] font-jakarta" style={{ color: "#664D68" }}>SKILLS & COMPETENCIES</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {SKILLS.map((skill) => (
-                <span
+              {SKILLS.map((skill, i) => (
+                <motion.span
                   key={skill}
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold font-jakarta cursor-default transition-all duration-200"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.3, delay: i * 0.018, ease: "easeOut" }}
+                  whileHover={{ scale: 1.08, background: "#320B35", color: "#F7F5EA" }}
+                  className="px-3 py-1.5 rounded-full text-xs font-semibold font-jakarta cursor-default"
                   style={{ background: "#EBE4D4", color: "#320B35" }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLSpanElement).style.background = "#320B35";
-                    (e.currentTarget as HTMLSpanElement).style.color = "#F7F5EA";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLSpanElement).style.background = "#EBE4D4";
-                    (e.currentTarget as HTMLSpanElement).style.color = "#320B35";
-                  }}
                 >
                   {skill}
-                </span>
+                </motion.span>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -1258,79 +1194,100 @@ function AchievementsSection() {
    FOOTER / CONTACT
    ============================================================ */
 function FooterSection() {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      if (headingRef.current) {
+        const split = new SplitText(headingRef.current, { type: "words" });
+        gsap.fromTo(
+          split.words,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.07,
+            onComplete: () => split.revert(),
+            scrollTrigger: {
+              trigger: headingRef.current,
+              start: "top 85%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
+      gsap.fromTo(
+        labelRef.current,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1, y: 0, duration: 0.5,
+          scrollTrigger: { trigger: labelRef.current, start: "top 88%", toggleActions: "play none none none" },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <footer
       id="contact"
+      ref={sectionRef}
       className="relative py-28 dark-grid overflow-hidden"
       style={{ background: "#320B35" }}
     >
-      {/* Watermark */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
         <span
           className="font-jakarta font-black whitespace-nowrap"
-          style={{
-            fontSize: "clamp(5rem, 12vw, 11rem)",
-            color: "rgba(247,245,234,0.03)",
-            letterSpacing: "-0.02em",
-          }}
+          style={{ fontSize: "clamp(5rem, 12vw, 11rem)", color: "rgba(247,245,234,0.03)", letterSpacing: "-0.02em" }}
         >
           CONTACT
         </span>
       </div>
-
-      {/* Warm radial glow from bottom */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 60% at 50% 100%, rgba(230,211,179,0.10) 0%, transparent 70%)",
-        }}
+        style={{ background: "radial-gradient(ellipse 60% 60% at 50% 100%, rgba(230,211,179,0.10) 0%, transparent 70%)" }}
       />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center flex flex-col items-center gap-10">
-        {/* Label */}
         <span
+          ref={labelRef}
           className="text-xs font-semibold tracking-[0.3em] font-jakarta"
-          style={{ color: "#E6D3B3" }}
+          style={{ color: "#E6D3B3", opacity: 0 }}
         >
           GET IN TOUCH • MALANG, INDONESIA
         </span>
 
-        {/* Big text */}
         <h2
+          ref={headingRef}
           className="font-jakarta font-black leading-tight"
           style={{ fontSize: "clamp(2.2rem, 7vw, 5.5rem)", color: "#F7F5EA" }}
         >
           LET&apos;S WORK
           <br />
-          <span className="font-playfair italic" style={{ color: "#E6D3B3" }}>
-            TOGETHER
-          </span>
+          <span className="font-playfair italic" style={{ color: "#E6D3B3" }}>TOGETHER</span>
         </h2>
 
-        {/* CTA */}
-        <a
+        <motion.a
           href="https://www.linkedin.com/in/khalishah-dellanggra"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-jakarta font-bold text-sm tracking-widest transition-all duration-300 hover:scale-105"
-          style={{
-            background: "#F7F5EA",
-            color: "#320B35",
-            boxShadow: "0 8px 40px rgba(0,0,0,0.25)",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLAnchorElement).style.background = "#EBE4D4";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLAnchorElement).style.background = "#F7F5EA";
-          }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-jakarta font-bold text-sm tracking-widest"
+          style={{ background: "#F7F5EA", color: "#320B35", boxShadow: "0 8px 40px rgba(0,0,0,0.25)" }}
         >
           <IconLinkedin size={16} />
           CONNECT ON LINKEDIN
-        </a>
+        </motion.a>
 
-        {/* Social links */}
         <div
           className="flex items-center gap-8 pt-4 w-full justify-center"
           style={{ borderTop: "1px solid rgba(247,245,234,0.08)" }}
@@ -1339,27 +1296,36 @@ function FooterSection() {
             { label: "GITHUB", href: "https://github.com/khaldera", icon: <IconGithub size={14} /> },
             { label: "LINKEDIN", href: "https://www.linkedin.com/in/khalishah-dellanggra", icon: <IconLinkedin size={14} /> },
             { label: "INSTAGRAM", href: "https://instagram.com/_dderaa", icon: <IconInstagram size={14} /> },
-          ].map((s) => (
-            <a
+          ].map((s, i) => (
+            <motion.a
               key={s.label}
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 font-jakarta text-xs font-semibold tracking-[0.2em] transition-colors"
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              whileHover={{ color: "#E6D3B3" }}
+              className="flex items-center gap-2 font-jakarta text-xs font-semibold tracking-[0.2em]"
               style={{ color: "rgba(247,245,234,0.35)" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#E6D3B3")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "rgba(247,245,234,0.35)")}
             >
               {s.icon}
               {s.label}
-            </a>
+            </motion.a>
           ))}
         </div>
 
-        {/* Copyright */}
-        <p className="font-jakarta text-xs" style={{ color: "rgba(247,245,234,0.22)" }}>
+        <motion.p
+          className="font-jakarta text-xs"
+          style={{ color: "rgba(247,245,234,0.22)" }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
           © 2026 Khalishah Azzahra Dellanggra (Dera). All rights reserved.
-        </p>
+        </motion.p>
       </div>
     </footer>
   );
@@ -1377,19 +1343,27 @@ function ScrollToTop() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  if (!visible) return null;
-
   return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-8 right-8 z-30 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-lg"
-      style={{ background: "#320B35", color: "#F7F5EA" }}
-      aria-label="Scroll to top"
-    >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-        <path d="M8 3L14 10H2L8 3Z" />
-      </svg>
-    </button>
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          key="scroll-top"
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.7 }}
+          whileHover={{ scale: 1.12 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-8 right-8 z-30 w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
+          style={{ background: "#320B35", color: "#F7F5EA" }}
+          aria-label="Scroll to top"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 3L14 10H2L8 3Z" />
+          </svg>
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -1401,9 +1375,7 @@ export default function Home() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [menuOpen]);
 
   return (

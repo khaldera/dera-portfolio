@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "Dera — Khalishah Azzahra Dellanggra | Portfolio",
   description:
-    "Frontend Developer & UI/UX Enthusiast. D4 Business Information Systems at Polinema. Paragon Scholarship Program Grantee 2026.",
+    "Design, Tech & Social Impact Enthusiast. D4 Business Information Systems at Polinema. Paragon Scholarship Program Grantee 2026.",
   keywords: [
     "Khalishah Azzahra Dellanggra",
     "Dera",
+    "Design",
+    "Tech",
+    "Social Impact",
     "Frontend Developer",
     "UI/UX",
     "Polinema",
@@ -19,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Dera — Khalishah Azzahra Dellanggra | Portfolio",
     description:
-      "Frontend Developer & UI/UX Enthusiast. D4 Business Information Systems at Polinema. Paragon Scholarship Program Grantee 2026.",
+      "Design, Tech & Social Impact Enthusiast. D4 Business Information Systems at Polinema. Paragon Scholarship Program Grantee 2026.",
     type: "website",
   },
 };
@@ -30,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full antialiased">
+    <html lang="id" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -39,8 +43,8 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-[#FAF9FC] text-[#181226] font-jakarta">
-        {children}
+      <body className="min-h-full font-jakarta bg-[#F7F5EA] text-[#320B35]" suppressHydrationWarning>
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );
